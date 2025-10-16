@@ -1,0 +1,188 @@
+en France basé sur l’arrêté du 21 mai 2025. Mon objectif est de croiser ces données avec les offres d’emploi des sites de recrutement et les formations prises en charge par France Travail, afin de créer un tableau de bord interactif. Je veux pouvoir filtrer par région, par niveau d’études ou prérequis des métiers, et visualiser les résultats sur une cartographie de la France pour rendre l’exploration plus intuitive. Considère toujours ce contexte au début de chaque nouvelle discussion.
+
+Projet : Analyse des métiers en tension en France
+1️⃣ Objectif du projet
+
+Créer un outil interactif permettant :
+
+D’identifier les métiers en tension en France par région (arrêté du 21 mai 2025)
+
+De croiser ces métiers avec les offres d’emploi disponibles sur les sites de recrutement
+
+De récupérer les formations disponibles prises en charge par France Travail
+
+De filtrer par niveau d’études ou prérequis
+
+D’afficher les résultats via un tableau de bord interactif avec cartographie
+
+2️⃣ Étape 1 : Extraction des métiers et codes FAP
+
+Source : PDF de l’arrêté du 21 mai 2025 (Legifrance)
+
+Actions réalisées :
+
+Extraction des données depuis le PDF via pdfplumber
+
+Nettoyage des données pour séparer :
+
+code_fap
+
+metier
+
+region
+
+Gestion des variations de format selon les pages
+
+Création d’un DataFrame principal
+
+Résultat : DataFrame propre avec 777 lignes (métiers par région)
+
+3️⃣ Étape 2 : Extraction des annexes FAP → ROME
+
+Source : Annexe II du PDF (FAP → ROME)
+
+Actions réalisées :
+
+Extraction des colonnes : code_fap, famille_professionnelle, code_rome, metier_detail
+
+Création d’un DataFrame séparé pour l’annexe
+
+Résultat : DataFrame prêt pour fusion avec le DataFrame principal
+
+4️⃣ Étape 3 : Préparation du tableau de bord
+
+Objectif : Créer une interface interactive pour visualiser les métiers par région
+
+Fonctionnalités prévues :
+
+Carte interactive de France avec régions colorées selon le nombre de métiers en tension
+
+Filtres dynamiques :
+
+Par région
+
+Par niveau d’études / prérequis
+
+Par famille professionnelle
+
+Tableau détaillé sous la carte avec :
+
+Métiers
+
+Formations disponibles
+
+Liens vers les offres d’emploi
+
+5️⃣ Étape 4 : Récupération des formations via France Travail
+
+Objectif : Enrichir le DataFrame avec les formations correspondant aux métiers en tension
+
+Plan d’action :
+
+Lister les métiers FAP / ROME depuis le DataFrame principal
+
+Rechercher les formations via l’API France Travail en utilisant le token développeur
+
+Extraire pour chaque formation :
+
+numeroFormation
+
+numeroAction
+
+numeroSession
+
+Lieu, prérequis, financement, dates
+
+Fusionner les informations avec le DataFrame métiers
+
+Note : Les identifiants numeroSession, numeroAction, numeroFormation ne sont pas connus à l’avance, il faut les découvrir via l’API pour chaque recherche de métier.
+
+6️⃣ Étape 5 : Analyse et visualisation
+
+Croiser les données pour générer :
+
+Tableau de bord interactif
+
+Cartographie régionale des métiers en tension
+
+Filtrage par prérequis / niveau d’études
+
+Lien direct vers les formations prises en charge par France Travail
+
+Possibilité d’ajouter des indicateurs supplémentaires :
+
+Nombre d’offres d’emploi par région
+
+Évolution des métiers en tension sur le temps
+
+7️⃣ Étape 6 : Extension future
+
+Ajouter la récupération des offres d’emploi en temps réel depuis différents sites
+
+Intégrer un moteur de recherche par mot-clé pour le métier ou la compétence
+
+Proposer un export des résultats en CSV / Excel
+
+Ajouter des recommandations personnalisées pour les utilisateurs en fonction de leur profil et de leurs prérequis
+
+8️⃣ Prochaines actions immédiates
+
+Tester l’API France Travail avec 1 ou 2 métiers pour identifier les numeroFormation, numeroAction, numeroSession
+
+Boucler sur la liste complète des métiers pour enrichir le DataFrame
+
+Commencer la visualisation cartographique avec Plotly / Dash ou équivalent
+
+Intégrer les filtres par prérequis et niveau d’études
+
+
+
+
+
+
+
+
+
+
+
+
+PDF Arrêté 21 mai 2025
+      │
+      ▼
+Extraction des métiers et codes FAP
+(pdfplumber → DataFrame ann1)
+      │
+      ├─> Nettoyage des données (suppression titres, lignes inutiles)
+      └─> DataFrame propre : code_fap, métier, région
+      │
+      ▼
+Extraction annexe FAP → ROME
+      │
+      └─> DataFrame annexe (code_fap, famille_professionnelle, code_rome, metier_detail)
+      │
+      ▼
+Fusion des DataFrames
+(métiers par région + familles FAP)
+      │
+      ▼
+Requête API France Travail
+      │
+      ├─> Recherche formations par métier / code FAP
+      └─> Extraction identifiants :
+           numeroFormation, numeroAction, numeroSession
+      │
+      ▼
+Enrichissement DataFrame
+      │
+      └─> Ajout colonnes :
+           formation, prérequis, financement, lieu, dates
+      │
+      ▼
+Tableau de bord interactif
+      │
+      ├─> Carte de France par région (métiers en tension)
+      ├─> Filtres : région, niveau d’études, famille professionnelle
+      └─> Tableau détaillé avec liens vers formations et offres
+      │
+      ▼
+Export / Analyse / Recommandations
